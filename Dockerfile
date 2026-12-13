@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive PIP_NO_CACHE_DIR=0 PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3.12 python3.12-venv python3.12-dev \
       cuda-nvcc-13-0 cuda-cudart-dev-13-0 libcurand-dev-13-0 \
-      build-essential patch curl ca-certificates \
+      build-essential patch curl ca-certificates util-linux \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
