@@ -39,7 +39,8 @@ minutes); that lands in the `ornith-cache` volume, so later starts take seconds.
 `docker compose ps` shows the healthcheck (`/health`, 15-minute start
 period). After 90s with no inference the idle proxy (`docker/vllm-idle-proxy.py`)
 puts vLLM to sleep; `/health` still returns 200. The next `/v1/chat/completions`
-wakes the engine. `SLEEP_LEVEL=0` disables this.
+wakes the engine. `SLEEP_LEVEL=0` disables this. Level 2 is not supported.
+See [robust idle lifecycle](idle-lifecycle.md) for NVML admission, recovery, timeouts, and soak testing.
 
 - Modes are compose profiles: `single` runs `single-user/start_ornith.sh`, `batch`
   runs `batch/start_ornith.sh`. One GPU, so one at a time

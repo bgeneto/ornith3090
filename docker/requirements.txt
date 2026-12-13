@@ -17,3 +17,5 @@ ninja==1.13.0
 # members are for HF-hosted --dataset-name values and the plotting subcommands,
 # and this repo's scripts use only `random` and `custom`.
 pandas==3.0.5
+# Explicit NVML binding for the idle wake admission check; vLLM constrains compatible versions.
+nvidia-ml-py

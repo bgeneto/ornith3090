@@ -64,11 +64,12 @@ x-serve: &serve
             device_ids: ['${NVIDIA_GPU:-0}']
             capabilities: [gpu]
   restart: unless-stopped
+  init: true
   stop_grace_period: 30s
   healthcheck:
     test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/health"]
     interval: 30s
-    timeout: 5s
+    timeout: 15s
     retries: 3
     start_period: 900s   # first start: torch.compile + CUDA graphs + FlashInfer JIT
 

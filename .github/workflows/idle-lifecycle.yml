@@ -1,0 +1,22 @@
+name: idle lifecycle regression
+on:
+  pull_request:
+  push:
+    branches: [main, 'fix/robust-idle-sleep-wake']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install httpx==0.28.1 starlette==0.50.0 uvicorn==0.48.0 anyio==4.13.0
+      - run: bash -n docker/run_vllm.sh
+      - run: python docker/test_vllm_idle_proxy.py
+      - run: python docker/test_idle_lifecycle.py
+      - run: python docker/test_idle_supervisor.py

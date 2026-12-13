@@ -262,20 +262,20 @@ fi
 
 # Sleep mode (vLLM --enable-sleep-mode). Default 1: park GPU after VLLM_IDLE_TIMEOUT
 # (90s) and auto-wake on the next inference request via docker/vllm-idle-proxy.py.
-# Level is not a serve CLI arg in 0.28: 0 = off; 1/2 enable the flag and
-# /sleep + /wake_up (VLLM_SERVER_DEV_MODE=1). 1 offloads weights to CPU; 2 discards them.
+# Level 1 offloads weights to CPU. Level 2 requires a weight reload and is not supported.
+# 0 disables sleep; 1 enables /sleep and /wake_up (VLLM_SERVER_DEV_MODE=1).
 SLEEP_LEVEL=${SLEEP_LEVEL:-1}
 export SLEEP_LEVEL
 export VLLM_IDLE_TIMEOUT=${VLLM_IDLE_TIMEOUT:-90}
 SLEEP_ARGS=()
 case "$SLEEP_LEVEL" in
   0|"") ;;
-  1|2)
+  1)
     SLEEP_ARGS=(--enable-sleep-mode)
     export VLLM_SERVER_DEV_MODE=1
     ;;
   *)
-    echo "SLEEP_LEVEL must be 0, 1, or 2 (got: $SLEEP_LEVEL)" >&2
+    echo "SLEEP_LEVEL must be 0 or 1 (got: $SLEEP_LEVEL)" >&2
     exit 1
     ;;
 esac
@@ -332,7 +332,7 @@ fi
 
 export PATH="$REPO/venv/bin:$PATH"
 
-if [ "$SLEEP_LEVEL" = "1" ] || [ "$SLEEP_LEVEL" = "2" ]; then
+if [ "$SLEEP_LEVEL" = "1" ]; then
   export VLLM_IDLE_BIND_HOST="$HOST"
   export VLLM_IDLE_BIND_PORT="$PORT"
   HOST=127.0.0.1
@@ -344,7 +344,7 @@ fi
 echo "=== Starting Ornith-1.5-9B single-user server ==="
 echo "Model:        $MODEL"
 echo "Served as:    $SERVED_MODEL_NAME"
-if [ "$SLEEP_LEVEL" = "1" ] || [ "$SLEEP_LEVEL" = "2" ]; then
+if [ "$SLEEP_LEVEL" = "1" ]; then
   echo "Port:         $VLLM_IDLE_BIND_PORT"
   echo "Idle proxy:   ${VLLM_IDLE_BIND_HOST}:${VLLM_IDLE_BIND_PORT} -> 127.0.0.1:${PORT} (timeout ${VLLM_IDLE_TIMEOUT}s)"
 else
